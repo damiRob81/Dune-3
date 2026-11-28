@@ -1,0 +1,45 @@
+
+name: Nuevos dias Duna 3 IMAX
+
+on:
+  schedule:
+    - cron: '45 2,14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: duna3-fechas
+  cancel-in-progress: false
+
+jobs:
+  chequear:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Revisar fechas y notificar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node monitor_duna3.js
+
+      - name: Guardar historial cuando cambie
+        shell: bash
+        run: |
+          if git diff --quiet -- estado_duna3.json; then
+            echo "Historial sin cambios"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add estado_duna3.json
+          git commit -m "Registrar nuevas fechas Duna 3"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

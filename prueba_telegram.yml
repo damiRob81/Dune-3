@@ -1,0 +1,29 @@
+name: Prueba Telegram Duna 3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enviar_prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar mensaje de prueba
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TELEGRAM_BOT_TOKEN" || -z "$TELEGRAM_CHAT_ID" ]]; then
+            echo 'Falta configurar TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID en Secrets.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 2 --request POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode 'text=✅ Prueba de Telegram del monitor Duna 3 IMAX: el aviso funciona. Este mensaje es solo una prueba, no significa que haya nuevas fechas.' \
+            > /dev/null
+          echo 'Mensaje de prueba enviado a Telegram.'
